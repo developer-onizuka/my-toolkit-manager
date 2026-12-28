@@ -36,15 +36,7 @@ sudo docker build -t developeronizuka/sandbox-mcp-server:v1.0.12 .
 sudo docker push developeronizuka/sandbox-mcp-server:v1.0.12
 ```
 
-### 2. シークレットの登録
-https://hub.docker.com/settings/security でDOCKERHUB_TOKENを確認もしくは再作成。
-```
-export ROUTER_TOKEN=$(kubectl create token default -n agent-sandbox-system --duration=24h)
-export DOCKERHUB_USERNAME="developeronizuka"
-read -s -p "Docker Hub PAT (Token): " DOCKERHUB_TOKEN && echo ""
-export DOCKERHUB_TOKEN
-```
-### 3. PVCの作成
+### 2. PVCの作成
 ```
 cat <<EOF > /home/vagrant/sandbox-nfs.yaml
 apiVersion: v1
@@ -65,7 +57,7 @@ kubectl apply -f /home/vagrant/sandbox-nfs.yaml
 kubectl get pvc sandbox-nfs-pvc -n agent-sandbox-system
 ```
 
-### 4. NFSマウント
+### 3. NFSマウント
 toolkit_manager.sh install agent_sandbox --only で作られる素のTemplateには NFS マウントが入っていないため、その不足分を補うために用意します。
 ```
 cat <<'EOF' > /home/vagrant/python-sandbox-template.yaml
@@ -125,6 +117,16 @@ kubectl apply -f /home/vagrant/python-sandbox-template.yaml
 kubectl get sandboxtemplate python-sandbox-template -n agent-sandbox-system \
   -o jsonpath='volumes={.spec.podTemplate.spec.volumes}{"\n"}mounts={.spec.podTemplate.spec.containers[0].volumeMounts}{"\n"}'
 ```
+
+### 4. シークレットの登録
+https://hub.docker.com/settings/security でDOCKERHUB_TOKENを確認もしくは再作成。
+```
+export ROUTER_TOKEN=$(kubectl create token default -n agent-sandbox-system --duration=24h)
+export DOCKERHUB_USERNAME="developeronizuka"
+read -s -p "Docker Hub PAT (Token): " DOCKERHUB_TOKEN && echo ""
+export DOCKERHUB_TOKEN
+```
+
 ### 5. 統合 YAML の生成と適用
 ```
 : "${ROUTER_TOKEN:?ROUTER_TOKEN is not set}"
@@ -212,8 +214,6 @@ spec:
             - containerPort: 8000
               name: http
           envFrom:
-            - secretRef:
-                name: sandbox-mcp-token
             - secretRef:
                 name: sandbox-mcp-env
           env:

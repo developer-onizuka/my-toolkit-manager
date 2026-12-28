@@ -3,6 +3,8 @@
 ```
 git clone https://github.com/developer-onizuka/my-toolkit-manager.git
 cd my-toolkit-manager/
+kubectl apply -f https://raw.githubusercontent.com/metallb/metallb/v0.15.2/config/manifests/metallb-native.yaml
+kubectl apply -f metallb-ipaddress.yaml
 ./install-csi-driver.sh 
 kubectl apply -f storageclass-vm-nfs.yaml 
 ```
@@ -11,7 +13,7 @@ git clone https://github.com/intel/toolkit-manager.git
 cd toolkit-manager/
 chmod 775 toolkit_manager.sh 
 
-cp -p ../my-toolkit-manager/requirements.yaml collections/requirements.yml
+cp -p ../my-toolkit-manager/requirements.yml collections/requirements.yml
 ./toolkit_manager.sh configure
 ./toolkit_manager.sh init agent-toolkit
 

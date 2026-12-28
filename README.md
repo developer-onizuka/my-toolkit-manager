@@ -34,15 +34,33 @@ sudo docker push developeronizuka/sandbox-mcp-server:v1.0.12
 ```
 
 ### 2. シークレットの登録
-https://hub.docker.com/settings/securityでDOCKERHUB_TOKENを確認もしくは再作成。
+https://hub.docker.com/settings/security でDOCKERHUB_TOKENを確認もしくは再作成。
 ```
 export ROUTER_TOKEN=$(kubectl create token default -n agent-sandbox-system --duration=1h)
 export DOCKERHUB_USERNAME="developeronizuka"
 read -s -p "Docker Hub PAT (Token): " DOCKERHUB_TOKEN && echo ""
 export DOCKERHUB_TOKEN
 ```
+### 3. PVCの作成
+```
+cat <<EOF > sandbox-nfs.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sandbox-nfs-pvc
+  namespace: agent-sandbox-system
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: nfs-vm-csi
+  resources:
+    requests:
+      storage: 10Gi
+EOF
 
-### 3. 統合 YAML の生成と適用
+kubectl apply -f sandbox-nfs.yaml
+```
+### 4. 統合 YAML の生成と適用
 ```
 : "${ROUTER_TOKEN:?ROUTER_TOKEN is not set}"
 : "${DOCKERHUB_USERNAME:?DOCKERHUB_USERNAME is not set}"
@@ -177,7 +195,7 @@ kubectl apply -f /home/vagrant/sandbox-mcp-server.yaml
 kubectl rollout status deployment/sandbox-mcp-server -n agent-sandbox-system --timeout=120s
 ```
 
-### 4. Claude Desktopとの連携
+### 5. Claude Desktopとの連携
 ~/Library/Application\ Support/Claude/claude_desktop_config.jsonを編集。
 ```
 {

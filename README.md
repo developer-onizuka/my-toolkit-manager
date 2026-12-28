@@ -192,7 +192,7 @@ spec:
 EOF
 
 kubectl apply -f /home/vagrant/sandbox-mcp-server.yaml
-kubectl rollout status deployment/sandbox-mcp-server -n agent-sandbox-system --timeout=120s
+#kubectl rollout status deployment/sandbox-mcp-server -n agent-sandbox-system --timeout=120s
 ```
 
 ### 5. Claude Desktopとの連携

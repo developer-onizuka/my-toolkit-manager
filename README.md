@@ -1,14 +1,13 @@
 ### 0. 環境構築
 
 ```
-git clone https://github.com/developer-onizuka/strands-agents-mcp
-cd strands-agents-mcp/
+git clone https://github.com/developer-onizuka/my-toolkit-manager.git
+cd my-toolkit-manager/
 ./install-csi-driver.sh 
 kubectl apply -f storageclass-vm-nfs.yaml 
-
+```
+```
 git clone https://github.com/intel/toolkit-manager.git
-git clone https://github.com/developer-onizuka/my-toolkit-manager.git
-
 cd toolkit-manager/
 chmod 775 toolkit_manager.sh 
 
@@ -21,6 +20,20 @@ chmod 600 ~/kubeconfig-existing.yaml
 
 cp -p ../my-toolkit-manager/global_config.yaml env/local/global_config.yaml 
 ./toolkit_manager.sh install agent-sandbox --only
+```
+```
+kubectl get swp -A
+kubectl get sandboxtemplate python-sandbox-template -n agent-sandbox-system \
+  -o jsonpath='volumes={.spec.podTemplate.spec.volumes}{"\n"}mounts={.spec.podTemplate.spec.containers[0].volumeMounts}{"\n"}'
+
+POD=$(kubectl get pods -n agent-sandbox-system -l app=python-pool -o jsonpath='{.items[0].metadata.name}')
+echo "POD=$POD"
+kubectl get pod "$POD" -n agent-sandbox-system \
+  -o jsonpath='volumes={.spec.volumes}{"\n"}mounts={.spec.containers[0].volumeMounts}{"\n"}'
+
+kubectl exec -n agent-sandbox-system "$POD" -- sh -c 'mount | grep -i nfs; df -hT /mnt/nfs 2>&1 || true'
+
+kubectl get pvc -n agent-sandbox-system
 ```
 
 ### 1. イメージのビルドとプッシュ

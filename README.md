@@ -130,22 +130,22 @@ export DOCKERHUB_TOKEN
 ### 5. 統合 YAML の生成と適用
 ```
 : "${ROUTER_TOKEN:?ROUTER_TOKEN is not set}"
-: "${DOCKERHUB_USERNAME:?DOCKERHUB_USERNAME is not set}"
-: "${DOCKERHUB_TOKEN:?DOCKERHUB_TOKEN is not set}"
+#: "${DOCKERHUB_USERNAME:?DOCKERHUB_USERNAME is not set}"
+#: "${DOCKERHUB_TOKEN:?DOCKERHUB_TOKEN is not set}"
 
-DOCKER_CONFIG_JSON=$(printf '{"auths":{"https://index.docker.io/v1/":{"auth":"%s"}}}' \
-  "$(printf '%s:%s' "$DOCKERHUB_USERNAME" "$DOCKERHUB_TOKEN" | base64 -w0)")
-ROUTER_HEADERS_JSON=$(printf '{"Authorization":"Bearer %s"}' "$ROUTER_TOKEN")
+#DOCKER_CONFIG_JSON=$(printf '{"auths":{"https://index.docker.io/v1/":{"auth":"%s"}}}' \
+#  "$(printf '%s:%s' "$DOCKERHUB_USERNAME" "$DOCKERHUB_TOKEN" | base64 -w0)")
+#ROUTER_HEADERS_JSON=$(printf '{"Authorization":"Bearer %s"}' "$ROUTER_TOKEN")
 
 cat <<EOF > /home/vagrant/sandbox-mcp-server.yaml
-apiVersion: v1
-kind: Secret
-metadata:
-  name: dockerhub-cred
-  namespace: agent-sandbox-system
-type: kubernetes.io/dockerconfigjson
-stringData:
-  .dockerconfigjson: '${DOCKER_CONFIG_JSON}'
+#apiVersion: v1
+#kind: Secret
+#metadata:
+#  name: dockerhub-cred
+#  namespace: agent-sandbox-system
+#type: kubernetes.io/dockerconfigjson
+#stringData:
+#  .dockerconfigjson: '${DOCKER_CONFIG_JSON}'
 ---
 apiVersion: v1
 kind: Secret
@@ -204,8 +204,8 @@ spec:
         app: sandbox-mcp-server
     spec:
       serviceAccountName: sandbox-mcp-server
-      imagePullSecrets:
-        - name: dockerhub-cred
+#      imagePullSecrets:
+#        - name: dockerhub-cred
       containers:
         - name: mcp-server
           image: developeronizuka/sandbox-mcp-server:v1.0.12

@@ -137,7 +137,7 @@ export DOCKERHUB_TOKEN
 
 #DOCKER_CONFIG_JSON=$(printf '{"auths":{"https://index.docker.io/v1/":{"auth":"%s"}}}' \
 #  "$(printf '%s:%s' "$DOCKERHUB_USERNAME" "$DOCKERHUB_TOKEN" | base64 -w0)")
-#ROUTER_HEADERS_JSON=$(printf '{"Authorization":"Bearer %s"}' "$ROUTER_TOKEN")
+ROUTER_HEADERS_JSON=$(printf '{"Authorization":"Bearer %s"}' "$ROUTER_TOKEN")
 
 cat <<EOF > /home/vagrant/sandbox-mcp-server.yaml
 #apiVersion: v1

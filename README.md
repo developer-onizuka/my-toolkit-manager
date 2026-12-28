@@ -19,7 +19,7 @@ kubectl config view --raw --minify --flatten > ~/kubeconfig-existing.yaml
 chmod 600 ~/kubeconfig-existing.yaml
 
 cp -p ../my-toolkit-manager/global_config.yaml env/local/global_config.yaml 
-./toolkit_manager.sh install agent-sandbox --only
+./toolkit_manager.sh install agent_sandbox --only
 ```
 ```
 kubectl get swp -A
@@ -75,7 +75,62 @@ kubectl apply -f /home/vagrant/sandbox-nfs.yaml
 kubectl get pvc sandbox-nfs-pvc -n agent-sandbox-system
 ```
 ```
+cat <<'EOF' > /home/vagrant/python-sandbox-template.yaml
+apiVersion: extensions.agents.x-k8s.io/v1beta1
+kind: SandboxTemplate
+metadata:
+  name: python-sandbox-template
+  namespace: agent-sandbox-system
+  labels:
+    app.kubernetes.io/managed-by: agentic-ai-stack
+    toolkit-manager.intel.com/component: agent_sandbox
+    toolkit-manager.intel.com/env: local
+    toolkit-manager.intel.com/layer: agent-toolkit
+spec:
+  envVarsInjectionPolicy: Disallowed
+  failedPodPolicy: Retain
+  networkPolicyManagement: Managed
+  service: true
+  volumeClaimTemplatesPolicy: Disallowed
+  podTemplate:
+    metadata:
+      labels:
+        istio.io/dataplane-mode: none
+    spec:
+      volumes:
+        - name: nfs-data
+          persistentVolumeClaim:
+            claimName: sandbox-nfs-pvc
+      containers:
+        - name: runtime
+          image: registry.k8s.io/agent-sandbox/python-runtime-sandbox:v1.0.12
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8888
+              name: api
+              protocol: TCP
+          volumeMounts:
+            - name: nfs-data
+              mountPath: /mnt/nfs
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+            requests:
+              cpu: 250m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsNonRoot: true
+            runAsUser: 1000
+EOF
 
+kubectl apply -f /home/vagrant/python-sandbox-template.yaml
+kubectl get sandboxtemplate python-sandbox-template -n agent-sandbox-system \
+  -o jsonpath='volumes={.spec.podTemplate.spec.volumes}{"\n"}mounts={.spec.podTemplate.spec.containers[0].volumeMounts}{"\n"}'
 ```
 ### 4. 統合 YAML の生成と適用
 ```

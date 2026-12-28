@@ -39,7 +39,7 @@ sudo docker push developeronizuka/sandbox-mcp-server:v1.0.12
 ### 2. シークレットの登録
 https://hub.docker.com/settings/security でDOCKERHUB_TOKENを確認もしくは再作成。
 ```
-export ROUTER_TOKEN=$(kubectl create token default -n agent-sandbox-system --duration=1h)
+export ROUTER_TOKEN=$(kubectl create token default -n agent-sandbox-system --duration=24h)
 export DOCKERHUB_USERNAME="developeronizuka"
 read -s -p "Docker Hub PAT (Token): " DOCKERHUB_TOKEN && echo ""
 export DOCKERHUB_TOKEN

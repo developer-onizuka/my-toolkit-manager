@@ -43,7 +43,7 @@ export DOCKERHUB_TOKEN
 ```
 ### 3. PVCの作成
 ```
-cat <<EOF > sandbox-nfs.yaml
+cat <<EOF > /home/vagrant/sandbox-nfs.yaml
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -58,7 +58,11 @@ spec:
       storage: 10Gi
 EOF
 
-kubectl apply -f sandbox-nfs.yaml
+kubectl apply -f /home/vagrant/sandbox-nfs.yaml
+kubectl get pvc sandbox-nfs-pvc -n agent-sandbox-system
+```
+```
+
 ```
 ### 4. 統合 YAML の生成と適用
 ```

@@ -60,7 +60,7 @@ kubectl get pvc sandbox-nfs-pvc -n agent-sandbox-system
 ```
 
 ### 3. NFSマウント
-toolkit_manager.sh install agent_sandbox --only で作られる素のTemplateには NFS マウントが入っていないため、その不足分を補うために用意します。
+toolkit_manager.sh install agent_sandbox --only で作られる素のSandboxTemplateには NFS マウントが入っていないため、その不足分を補うために用意する手順です。
 ```
 cat <<'EOF' > /home/vagrant/python-sandbox-template.yaml
 apiVersion: extensions.agents.x-k8s.io/v1beta1
@@ -124,9 +124,9 @@ kubectl get sandboxtemplate python-sandbox-template -n agent-sandbox-system \
 https://hub.docker.com/settings/security でDOCKERHUB_TOKENを確認もしくは再作成。
 ```
 export ROUTER_TOKEN=$(kubectl create token default -n agent-sandbox-system --duration=24h)
-export DOCKERHUB_USERNAME="developeronizuka"
-read -s -p "Docker Hub PAT (Token): " DOCKERHUB_TOKEN && echo ""
-export DOCKERHUB_TOKEN
+#export DOCKERHUB_USERNAME="developeronizuka"
+#read -s -p "Docker Hub PAT (Token): " DOCKERHUB_TOKEN && echo ""
+#export DOCKERHUB_TOKEN
 ```
 
 ### 5. 統合 YAML の生成と適用

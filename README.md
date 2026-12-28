@@ -22,18 +22,8 @@ cp -p ../my-toolkit-manager/global_config.yaml env/local/global_config.yaml
 ./toolkit_manager.sh install agent_sandbox --only
 ```
 ```
-kubectl get swp -A
 kubectl get sandboxtemplate python-sandbox-template -n agent-sandbox-system \
   -o jsonpath='volumes={.spec.podTemplate.spec.volumes}{"\n"}mounts={.spec.podTemplate.spec.containers[0].volumeMounts}{"\n"}'
-
-POD=$(kubectl get pods -n agent-sandbox-system -l app=python-pool -o jsonpath='{.items[0].metadata.name}')
-echo "POD=$POD"
-kubectl get pod "$POD" -n agent-sandbox-system \
-  -o jsonpath='volumes={.spec.volumes}{"\n"}mounts={.spec.containers[0].volumeMounts}{"\n"}'
-
-kubectl exec -n agent-sandbox-system "$POD" -- sh -c 'mount | grep -i nfs; df -hT /mnt/nfs 2>&1 || true'
-
-kubectl get pvc -n agent-sandbox-system
 ```
 
 ### 1. イメージのビルドとプッシュ
@@ -74,6 +64,9 @@ EOF
 kubectl apply -f /home/vagrant/sandbox-nfs.yaml
 kubectl get pvc sandbox-nfs-pvc -n agent-sandbox-system
 ```
+
+### 4. NFSマウント
+toolkit_manager.sh install agent_sandbox --only で作られる素のTemplateには NFS マウントが入っていないため、その不足分を補うために用意します。
 ```
 cat <<'EOF' > /home/vagrant/python-sandbox-template.yaml
 apiVersion: extensions.agents.x-k8s.io/v1beta1
@@ -132,7 +125,7 @@ kubectl apply -f /home/vagrant/python-sandbox-template.yaml
 kubectl get sandboxtemplate python-sandbox-template -n agent-sandbox-system \
   -o jsonpath='volumes={.spec.podTemplate.spec.volumes}{"\n"}mounts={.spec.podTemplate.spec.containers[0].volumeMounts}{"\n"}'
 ```
-### 4. 統合 YAML の生成と適用
+### 5. 統合 YAML の生成と適用
 ```
 : "${ROUTER_TOKEN:?ROUTER_TOKEN is not set}"
 : "${DOCKERHUB_USERNAME:?DOCKERHUB_USERNAME is not set}"
@@ -267,7 +260,7 @@ kubectl apply -f /home/vagrant/sandbox-mcp-server.yaml
 #kubectl rollout status deployment/sandbox-mcp-server -n agent-sandbox-system --timeout=120s
 ```
 
-### 5. Claude Desktopとの連携
+### 6. Claude Desktopとの連携
 ~/Library/Application\ Support/Claude/claude_desktop_config.jsonを編集。
 ```
 {
